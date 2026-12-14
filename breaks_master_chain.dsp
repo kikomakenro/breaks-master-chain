@@ -123,21 +123,19 @@ with {
 // =========================================================================
 
 // 1. PRE: INPUT TRIM + SUBSONIC CLEAN (28Hz) + MONO MAKER + STEREO WIDTH
-pre_stage(l, r) = outL, outR
+ms_combine(lowL, highL, lowR, highR) = outL, outR
+with {
+    lowMono = 0.5 * (lowL + lowR);
+    midH    = 0.5 * (highL + highR);
+    sideH   = 0.5 * (highL - highR) * width;
+    outL    = lowMono + (midH + sideH);
+    outR    = lowMono + (midH - sideH);
+};
+
+pre_stage(l, r) = (cL : fi.crossover2LR4(monoFreq)), (cR : fi.crossover2LR4(monoFreq)) : ms_combine
 with {
     cL = l * inGain : fi.highpass(2, 28.0);
     cR = r * inGain : fi.highpass(2, 28.0);
-
-    lowL, highL = cL : fi.crossover2LR4(monoFreq);
-    lowR, highR = cR : fi.crossover2LR4(monoFreq);
-
-    lowMono = 0.5 * (lowL + lowR);
-
-    midH  = 0.5 * (highL + highR);
-    sideH = 0.5 * (highL - highR) * width;
-
-    outL = lowMono + (midH + sideH);
-    outR = lowMono + (midH - sideH);
 };
 
 // 1B. AUTO-KICK FREQUENCY-TRACKING SIDECHAIN (30 - 120 Hz)
