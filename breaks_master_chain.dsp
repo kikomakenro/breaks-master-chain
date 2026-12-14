@@ -166,7 +166,7 @@ with {
     domFreq = (34.0*e1 + 40.0*e2 + 48.0*e3 + 57.0*e4 + 67.0*e5 + 79.0*e6 + 93.0*e7 + 110.0*e8) / eSum
               : max(30.0) : min(120.0);
 
-    targetFreq = ba.sAndH(kickTrig, domFreq) : max(30.0) : min(120.0) : si.smooth(ba.tau2pole(0.003));
+    targetFreq = domFreq : ba.sAndH(kickTrig) : max(30.0) : min(120.0) : si.smooth(ba.tau2pole(0.003));
 
     duckEnv = kickTrig : an.amp_follower_ar(0.0005, scRel);
     cutDB   = -scDepth * duckEnv;
