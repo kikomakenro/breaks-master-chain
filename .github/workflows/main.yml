@@ -1,0 +1,27 @@
+name: Build Breaks Master Chain
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile Breaks Master Chain
+        uses: grame-cncm/faust-actions@v1
+        id: breaks_master
+        with:
+          target: juce
+          dsp: breaks_master_chain.dsp
+          name: Breaks_Master_Chain
+
+      - name: Upload Breaks Master Chain
+        uses: actions/upload-artifact@v4
+        with:
+          name: Breaks_Master_Chain-macOS
+          path: ${{ steps.breaks_master.outputs.zip }}
+          archive: false
