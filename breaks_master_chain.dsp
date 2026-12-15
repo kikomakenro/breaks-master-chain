@@ -228,8 +228,8 @@ maximus_channel(x) = x : fi.crossover3LR4(120.0, 2800.0) : (
     (max_band(0.005, 0.080, -18.0, maxHiCmp,  maxHiGain))
 ) :> _;
 
-// 6. WAVESHAPER ARMONICO COMPENSADO
-waveshaper_channel(x) = x * (1.0 - wsDrive) + shaped * wsDrive
+// 6. WAVESHAPER ARMONICO COMPENSADO + DC BLOCKER
+waveshaper_channel(x) = (x * (1.0 - wsDrive) + shaped * wsDrive) : fi.dcblocker
 with {
     k      = 1.0 + wsDrive * 2.0;
     biased = x + wsAsym * (x * x);
@@ -243,7 +243,7 @@ with {
     u      = x * clipDrive;
     a      = abs(u);
     sgn    = select2(u < 0, 1.0, -1.0);
-    shaped = select2(a < 0.80, u, sgn * (0.80 + 0.20 * ma.tanh((a - 0.80) / 0.20)));
+    shaped = select2(a >= 0.80, u, sgn * (0.80 + 0.20 * ma.tanh((a - 0.80) / 0.20)));
 };
 
 // 8. BRICKWALL LIMITER FINAL
